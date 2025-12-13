@@ -18,7 +18,13 @@ const app = express();
 // Connect to the database
 connectDB();
 
-app.use(cors());
+app.use(cors({
+  origin: [
+    "http://localhost:5173",
+    "https://logreader-2.onrender.com"
+  ],
+  credentials: true
+}));
 app.use(bodyParser.json({ limit: '10mb' }));
 
 // Health check endpoint
