@@ -38,28 +38,58 @@ export default function Analysis() {
       <div className="space-y-3">
         {analyses.length === 0 && <div className="bg-white p-4 rounded shadow">No analyses found.</div>}
 
-        {analyses.map(a => (
-          <div key={a._id || a.id} className="bg-white p-3 rounded shadow">
-            <div className="flex justify-between">
-              <div>
-                <div className="font-medium">{a.logTitle || a.logId}</div>
-                <div className="text-sm text-gray-500">Category: {a.errorCategory}</div>
+        {analyses.map(a => {
+          // Safely get the log ID - handle both string IDs and object references
+          let logId;
+          if (typeof a.logId === 'string') {
+            logId = a.logId;
+          } else if (typeof a.logId === 'object' && a.logId !== null) {
+            // If logId is an object (populated reference), get its _id or id
+            logId = a.logId._id || a.logId.id;
+          } else {
+            // Fallback to other possible fields
+            logId = a.log_id || a.log || a._id || a.id;
+          }
+          
+          // Debug: log the analysis object to see what data we have
+          console.log('Analysis object:', a, 'Extracted logId:', logId);
+          
+          return (
+            <div key={a._id || a.id} className="bg-white p-3 rounded shadow">
+              <div className="flex justify-between">
+                <div>
+                  <div className="font-medium">{a.logTitle || a.logId || 'Untitled Log'}</div>
+                  <div className="text-sm text-gray-500">Category: {a.errorCategory || 'Unknown'}</div>
+                </div>
+                <div className="text-sm">Confidence: {Math.round((a.confidence || 0) * 100)}%</div>
               </div>
-              <div className="text-sm">Confidence: {Math.round((a.confidence || 0) * 100)}%</div>
-            </div>
 
-            <div className="mt-2">
-              <div className="font-semibold">Suggestions</div>
-              <ul className="list-disc ml-5">
-                {(a.suggestions || []).map((s, i) => (<li key={i}>{s}</li>))}
-              </ul>
-            </div>
+              <div className="mt-2">
+                <div className="font-semibold">Suggestions</div>
+                <ul className="list-disc ml-5">
+                  {(a.suggestions || []).map((s, i) => (<li key={i}>{s}</li>))}
+                </ul>
+              </div>
 
-            <div className="mt-3 text-right">
-              <Link to={`/logs/${a.logId}`} className="px-3 py-1 border rounded mr-2">View Log</Link>
+              <div className="mt-3 flex gap-2 justify-end">
+                {logId && (
+                  <Link 
+                    to={`/logs/${logId}`} 
+                    className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50 transition-colors"
+                  >
+                    View Log
+                  </Link>
+                )}
+                <Link 
+                  to={`/analysis/log/${logId || a._id || a.id}`} 
+                  className="px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                >
+                  View Analysis
+                </Link>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   )
